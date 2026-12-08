@@ -1,0 +1,20 @@
+# Local GCP refinement for CORONA strip d (1970) around the Todgha khettara zones, against HEXAGON 1980 at 2 m.
+# Starts from the 32 HEXAGON-based GCPs (zones ~100 m off) instead of a global SIFT match (which found ~10 matches).
+corona: data/raw/corona/DS1110-2221DF004/DS1110-2221DF004_d.tif
+reference: data/interim/hexagon_georef/D3C1216-100126A022_todgha_2m.tif   # HEXAGON e+f (block-CV 3-6 m) at 2 m
+init_points: data/raw/corona/gcps/DS1110-2221DF004_d.points
+seed: 20261109
+coarse: {corona_factor: 24, reference_factor: 20, max_ratio: 0.85, ransac_px: 4}   # SIFT still runs but is ignored
+fine:
+  corona_factor: 1         # full-resolution scan (~2 m)
+  patch_px: 256            # reference px (512 m at 2 m)
+  step_px: 250             # scan px between grid nodes
+  row_step_px: 250
+  col_range: [9000, 15500] # strip d columns around zt1-zt3 (inverse-mapped)
+  row_range: [600, 3600]
+  n_rows: 9
+  edge_px: 600
+  max_shift_px: 75         # reference px (150 m): covers the ~100 m offset seen at zt1
+  ncc_min: 0.3
+outliers: {pano_n_sigma: 3.5, pano_min_m: 30, loo_max_m: 40}
+out_points: data/raw/corona/gcps/DS1110-2221DF004_d_local.points

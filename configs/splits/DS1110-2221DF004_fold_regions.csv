@@ -1,0 +1,6 @@
+region_id,strip_idx,col0,row0,col1,row1,fold,notes
+A,1,18700,1100,20000,3500,4,"z1 east band 1; test band drawn 2026-11-08 with numpy default_rng(20261108).choice(['A','B','C'])"
+B,1,20300,1100,21000,3500,0,z1 east band 2
+C,1,21300,1100,22700,3500,1,z1 east band 3
+D,1,23000,4900,25300,6600,2,z2 whole zone (mostly pre-annotated)
+E,1,17400,1100,18400,3500,3,z1 west (pre-annotated only; training)

@@ -1,0 +1,28 @@
+# Shaft -> khettara line linking (src/khettara/lines/build.py). Lengths in scan pixels.
+splits_config: configs/splits.yaml
+pixel_size_m: 1.8          # nominal; until georeferenced
+shafts:
+  oof_predictions: data/interim/heatmap/cv_predictions.csv   # U-Net out-of-fold dev predictions (folds v2)
+  threshold: 0.4           # same as configs/heatmap.yaml infer.threshold
+params:                    # round 1 (2026-11-08, git 512c481): the parameters behind the reported test-band line
+  min_spacing: 4.0         # result (docs/experiments.md); round 2 (configs/lines.yaml) changed only the gap joining
+  max_spacing: 30.0
+  max_turn_deg: 45.0
+  gap_max: 100.0
+  gap_turn_deg: 20.0
+  min_shafts: 3
+  end_k: 1
+  gap_lateral_max: .inf
+grid:                      # single point: tune_lines.py then scores these parameters on the dev units only
+  gap_max: [100.0]
+  gap_turn_deg: [20.0]
+  end_k: [1]
+  gap_lateral_max: [.inf]
+eval:
+  tolerances_m: [5.0, 10.0]
+  objective_tol_m: 10.0    # hand-drawn reference lines have vertices every ~40 px, not on every shaft
+  min_ref_len_px: 30       # ignore reference pieces shorter than ~3 shaft spacings after clipping to a unit
+  topology:                # fragments / merges (khettara.eval.metrics.line_topology), at objective_tol_m
+    min_overlap_px: 30
+    merge_lateral_px: 15   # > 2 x tolerance; parallel khettaras are further apart
+out_dir: data/interim/lines_round1

@@ -1,0 +1,14 @@
+# Pre-fill of the Jorf 1980 HEXAGON windows (checked by the annotator). Independent of the 1970 Jorf annotations.
+windows: data/interim/jorf1980/windows_proposal.gpkg
+heatmap_config: configs/heatmap_hexagon.yaml
+model: data/interim/heatmap_hexagon/init_168d6206a645/ft_0-1-2-3.pt   # U-Net fine-tuned on all 4 Todgha HEXAGON folds (800 steps)
+# from the Jorf model of 2026-11-08 (kept as data/interim/heatmap_20261108/model_final.pt); reproduced bit for bit with
+#   python scripts/run_hexagon_transfer.py --config configs/heatmap_hexagon.yaml
+#       --init-model data/interim/heatmap_20261108/model_final.pt --finetune-only 0,1,2,3
+# The pre-fill was run once (2026-11-09); its points are part of data/annotations/D3C1216-100126A021_jorf1980.gpkg.
+res_m: 2.0                                             # Jorf mounds/spacing ~1.37x the Todgha ones: 2 m/px matches the learned size
+threshold: 0.3                                         # chosen by eye on two Jorf windows (0.5 misses many rings; 0.2 adds shrubs)
+rasters:
+  D3C1216-100126A021_c: data/interim/hexagon_georef/D3C1216-100126A021_c.tif
+  D3C1216-100126A022_b: data/interim/hexagon_georef/D3C1216-100126A022_b.tif
+out_gpkg: data/annotations/D3C1216-100126A021_jorf1980.gpkg

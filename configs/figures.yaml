@@ -1,0 +1,23 @@
+# Map extents of the README images (EPSG:32630, metres): centre x, centre y, half-size.
+change_banner: [359600, 3486750, 400]     # Jorf region A: 1970 lines vs 1980 lines
+detections:                               # Jorf region B, out-of-fold detections
+  unit: w4_018_B
+  zoom: [361950, 3486480, 300]
+hexagon_rings: [271650, 3480620, 220]     # lower Todgha zt2, ring-shaped shaft mounds
+jorf_pair: [361623, 3486303, 350]         # docs/img/figures/fig_jorf_1970_1980.png
+todgha_zt1: [277950, 3480600, 450]        # docs/img/figures/fig_todgha_zt1.png
+s2_jorf: [359600, 3486600, 1500]          # docs/img/figures/fig_s2_jorf.png
+# Annotation guide crops on the raw CORONA scan (frame pixel space): strip index, top row, left column, width,
+# height in scan px, display zoom (nearest neighbour) and contrast stretch percentiles.
+guide_corona:
+  pos_lines:      {strip_idx: 1, row: 2300, col: 21000, w: 560, h: 360, zoom: 2, stretch: [1, 99.5]}
+  pos_closeup:    {strip_idx: 1, row: 2430, col: 21000, w: 180, h: 90, zoom: 5, stretch: [1, 99.5]}
+  hard_faint:     {strip_idx: 1, row: 2380, col: 21330, w: 220, h: 140, zoom: 4, stretch: [1, 99.5]}
+  neg_oasis:      {strip_idx: 1, row: 2300, col: 21780, w: 320, h: 220, zoom: 3, stretch: [1, 99.5]}
+  neg_wadi_trees: {strip_idx: 3, row: 1400, col: 25900, w: 700, h: 500, zoom: 2, stretch: [1, 99]}
+# HEXAGON 1980 dark-dot examples (lat, lon of the centre; 250 m squares on A022 e).
+guide_hexagon:
+  - {label: "A", lat: 31.4736, lon: -5.3995, text: "dark dots in a line along a dark trace, bare ground"}
+  - {label: "B", lat: 31.4684, lon: -5.4058, text: "regular dots on a grid inside a walled plot"}
+  - {label: "C", lat: 31.4543, lon: -5.4107, text: "dots of varying size, clustered, inside fields"}
+  - {label: "D", lat: 31.4812, lon: -5.3852, text: "isolated irregular dots in or at the edge of fields"}

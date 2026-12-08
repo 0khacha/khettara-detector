@@ -1,0 +1,18 @@
+# data: only the released annotations are versioned
+data/*
+!data/.gitkeep
+!data/annotations/
+data/annotations/*
+!data/annotations/*.gpkg
+outputs/
+*.tif
+*.tiff
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+

@@ -1,0 +1,19 @@
+# Shaft- and line-level change 1970 (CORONA strip c, owner annotations) -> 1980 (HEXAGON A021 c / A022 b) at Jorf.
+# Same parameters as configs/compare_todgha_1970_1980.yaml. Main = validated 1980 shafts only; *_all = incl. unchecked pre-fill.
+early:
+  gpkg: data/annotations/DS1110-2221DF004.gpkg
+  strip_idx: 1
+  gcps: data/raw/corona/gcps/DS1110-2221DF004_c.points    # scan px -> map (vs Sentinel-2)
+  label: "1970 CORONA"
+late:
+  gpkg: data/annotations/D3C1216-100126A021_jorf1980.gpkg
+  label: "1980 HEXAGON"
+  exclude_unchecked: true     # main: annotator-validated 1980 shafts only
+tolerances_m: [5, 10, 15, 20]
+shift_from_matches_m: 25
+shift_min_pairs: 20
+shift_apply_above_m: 5
+main_tol_m: 10
+line_buffer_m: 25
+out: data/processed/change/jorf_1970_1980.gpkg
+min_piece_m: 1.0               # early-line stretches without a late line shorter than this are not listed

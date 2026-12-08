@@ -1,0 +1,20 @@
+# Classical baseline: LoG blobs + spacing/collinearity filter.
+# Runs on the raw scan (no resampling); points are mapped to EPSG:32630 later via the frame's GCPs.
+raster: data/raw/corona/DS1110-2221DF004/DS1110-2221DF004_c.tif
+window: [21000, 2300, 1100, 700]   # col_off, row_off, width, height; null = whole raster
+tile: {size: 1024, overlap: 64}
+nodata: 0
+pixel_size_m: 1.8      # nominal KH-4B; only used to report spacing in metres
+blob:                  # pixels; initial guesses, to be fitted on annotations
+  min_sigma: 1.0
+  max_sigma: 3.0
+  num_sigma: 5
+  threshold: 1.5
+  bright: true
+chain:
+  min_spacing: 4.0
+  max_spacing: 22.0
+  max_turn_deg: 15.0    # re-tuned 2026-11-08 on folds v2 dev units
+  min_chain: 3          # tuned 2026-11-07 on dev windows (scripts/tune_blob_baseline.py)
+  max_gap_ratio: 2.5    # tuned 2026-11-07
+output: data/interim/baseline_blob/DS1110-2221DF004_c_window.csv

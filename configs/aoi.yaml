@@ -1,0 +1,29 @@
+# Areas of interest. Polygons in WGS84 (EPSG:4326) lon/lat; reproject to EPSG:32630 on load.
+working_crs: EPSG:32630
+aois:
+  phase1_todra:
+    description: Todra valley around Tinghir (pilot). Approximate box from the project brief.
+    status: approximate   # TODO(verify) against DEM / oasis extent before annotation starts
+    geometry:
+      type: Polygon
+      coordinates: [[[-5.75, 31.35], [-5.20, 31.35], [-5.20, 31.70], [-5.75, 31.70], [-5.75, 31.35]]]
+  pilot_jorf:
+    description: >-
+      Method pilot (owner decision 2026-11-08): strip c of CORONA frame DS1110-2221DF004 around Jorf / Fezna,
+      where the annotated dataset and all model development/testing live. Not part of the Tinghir inventory.
+    status: from automatic GCPs   # 2026-11-08, TPS on 352 GCPs vs Sentinel-2 (block-CV median 8 m); bbox of the GCP-covered ground area
+    geometry:
+      type: Polygon
+      coordinates: [[[-4.74, 31.356], [-4.135, 31.356], [-4.135, 31.536], [-4.74, 31.536], [-4.74, 31.356]]]
+  todgha_soufla:
+    description: >-
+      Khettara area of the Todgha: lower Todgha DOWNSTREAM of Tinghir (communes of Todgha Soufla and
+      Taghzout n'Ait Atta), where the river is entirely subsurface; upstream the water is at the surface
+      (de Haas & El Ghanjou 2000, p. iii and note 2, p. 7). Includes the Ghallil plain further east
+      (diesel pumping in 2000, p. iv; 1970 status unknown). Target footprint for the next CORONA frame
+      (owner, 2026-11-08).
+    status: approximate
+    geometry:
+      type: Polygon
+      coordinates: [[[-5.55, 31.40], [-5.30, 31.40], [-5.30, 31.55], [-5.55, 31.55], [-5.55, 31.40]]]
+  # phase2_ferkla: not defined until the owner confirms boundaries.

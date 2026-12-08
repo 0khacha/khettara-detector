@@ -1,0 +1,760 @@
+{
+ "annotations": {
+  "jorf_1970": {
+   "n_shafts": 5054,
+   "n_lines": 125,
+   "n_windows": 22,
+   "lines_km": 129.0,
+   "n_windows_preannotated": 3
+  },
+  "todgha_1970": {
+   "n_shafts": 254,
+   "n_lines": 8,
+   "n_windows": 2
+  },
+  "todgha_1980": {
+   "n_shafts": 457,
+   "n_lines": 14,
+   "n_windows": 13,
+   "n_zone_windows": 7,
+   "n_random_windows": 6,
+   "lines_km": 7.2
+  },
+  "jorf_1980": {
+   "n_shafts": 3986,
+   "n_unchecked": 1994,
+   "n_added_after_check": 26,
+   "n_validated": 1992,
+   "n_lines": 136,
+   "n_lines_added_after_check": 3,
+   "lines_km": 86.7,
+   "n_windows": 12,
+   "n_windows_in_progress": 11,
+   "area_km2": 35.4
+  }
+ },
+ "georef": {
+  "corona_c": {
+   "what": "CORONA 1970 strip c (Jorf) vs Sentinel-2 2026",
+   "points": "data/raw/corona/gcps/DS1110-2221DF004_c.points",
+   "n_gcps": 341,
+   "tps_loo_rmse_m": 10.4,
+   "block_cv": {
+    "n_gcps": 341,
+    "n_bands": 15,
+    "band_px": 2000.0,
+    "median": 8.3,
+    "rmse": 16.2,
+    "p95": 34.5,
+    "max": 66.6
+   }
+  },
+  "corona_d_local": {
+   "what": "CORONA 1970 strip d (Todgha) vs HEXAGON 1980",
+   "points": "data/raw/corona/gcps/DS1110-2221DF004_d_local.points",
+   "n_gcps": 60,
+   "tps_loo_rmse_m": 8.4,
+   "block_cv": {
+    "n_gcps": 60,
+    "n_bands": 4,
+    "band_px": 2000.0,
+    "median": 8.1,
+    "rmse": 17.9,
+    "p95": 35.7,
+    "max": 77.6
+   }
+  },
+  "hexagon_a022_e": {
+   "what": "HEXAGON 1980 A022 e (Todgha) vs Sentinel-2 2026",
+   "points": "data/raw/hexagon/gcps/D3C1216-100126A022_e.points",
+   "n_gcps": 247,
+   "tps_loo_rmse_m": 2.5,
+   "block_cv": {
+    "n_gcps": 247,
+    "n_bands": 19,
+    "band_px": 2000.0,
+    "median": 1.7,
+    "rmse": 3.1,
+    "p95": 7.4,
+    "max": 14.9
+   }
+  },
+  "hexagon_a022_f": {
+   "what": "HEXAGON 1980 A022 f (Todgha) vs Sentinel-2 2026",
+   "points": "data/raw/hexagon/gcps/D3C1216-100126A022_f.points",
+   "n_gcps": 200,
+   "tps_loo_rmse_m": 5.3,
+   "block_cv": {
+    "n_gcps": 200,
+    "n_bands": 19,
+    "band_px": 2000.0,
+    "median": 3.7,
+    "rmse": 6.3,
+    "p95": 12.6,
+    "max": 27.0
+   }
+  },
+  "hexagon_a022_b": {
+   "what": "HEXAGON 1980 A022 b (Jorf region D) vs Sentinel-2 2026",
+   "points": "data/raw/hexagon/gcps/D3C1216-100126A022_b.points",
+   "n_gcps": 49,
+   "tps_loo_rmse_m": 9.3,
+   "block_cv": {
+    "n_gcps": 49,
+    "n_bands": 9,
+    "band_px": 2000.0,
+    "median": 7.2,
+    "rmse": 16.4,
+    "p95": 34.0,
+    "max": 50.2
+   }
+  },
+  "hexagon_a021_c": {
+   "what": "HEXAGON 1980 A021 c (Jorf) vs Sentinel-2 2026",
+   "points": "data/raw/hexagon/gcps/D3C1216-100126A021_c_merged.points",
+   "n_gcps": 161,
+   "tps_loo_rmse_m": 11.6,
+   "block_cv": {
+    "n_gcps": 161,
+    "n_bands": 19,
+    "band_px": 2000.0,
+    "median": 10.3,
+    "rmse": 15.2,
+    "p95": 30.8,
+    "max": 54.3
+   }
+  }
+ },
+ "detection": {
+  "pixel_size_m_nominal": 1.8,
+  "threshold": 0.4,
+  "test_fold": 4,
+  "cv": {
+   "threshold_chosen": 0.4,
+   "pooled_5m": {
+    "P": 0.895,
+    "R": 0.775,
+    "F1": 0.831
+   },
+   "fold_f1_5m": {
+    "0": 0.892,
+    "1": 0.815,
+    "2": 0.372
+   },
+   "n_ref": 2338
+  },
+  "test": {
+   "n_ref": 1073,
+   "fp_per_mpx_empty_unet": 6.7,
+   "fp_per_mpx_empty_baseline": 29.6,
+   "unet_3m": {
+    "tp": 928,
+    "fp": 162,
+    "fn": 145,
+    "P": 0.851,
+    "R": 0.865,
+    "F1": 0.858,
+    "F1_ci95": [
+     0.823,
+     0.887
+    ]
+   },
+   "unet_5m": {
+    "tp": 962,
+    "fp": 128,
+    "fn": 111,
+    "P": 0.883,
+    "R": 0.897,
+    "F1": 0.89,
+    "F1_ci95": [
+     0.858,
+     0.915
+    ]
+   },
+   "unet_10m": {
+    "tp": 964,
+    "fp": 126,
+    "fn": 109,
+    "P": 0.884,
+    "R": 0.898,
+    "F1": 0.891,
+    "F1_ci95": [
+     0.861,
+     0.917
+    ]
+   },
+   "baseline_3m": {
+    "tp": 546,
+    "fp": 241,
+    "fn": 527,
+    "P": 0.694,
+    "R": 0.509,
+    "F1": 0.587,
+    "F1_ci95": [
+     0.508,
+     0.654
+    ]
+   },
+   "baseline_5m": {
+    "tp": 575,
+    "fp": 212,
+    "fn": 498,
+    "P": 0.731,
+    "R": 0.536,
+    "F1": 0.618,
+    "F1_ci95": [
+     0.538,
+     0.683
+    ]
+   },
+   "baseline_10m": {
+    "tp": 578,
+    "fp": 209,
+    "fn": 495,
+    "P": 0.734,
+    "R": 0.539,
+    "F1": 0.622,
+    "F1_ci95": [
+     0.539,
+     0.687
+    ]
+   }
+  },
+  "test_band_scale": {
+   "n_shafts": 1073,
+   "m_per_px_along_scan": 2.07,
+   "m_per_px_across_scan": 2.12,
+   "tol_5m_in_px": 2.78,
+   "tol_5m_on_ground_m": [
+    5.7,
+    5.9
+   ]
+  },
+  "region_b": {
+   "unit": "w4_018_B",
+   "fold": 0,
+   "n_ref": 765,
+   "5m": {
+    "tp": 618,
+    "fp": 27,
+    "fn": 147,
+    "F1": 0.877
+   },
+   "10m": {
+    "tp": 619,
+    "fp": 26,
+    "fn": 146,
+    "F1": 0.878
+   },
+   "zoom": {
+    "tp": 102,
+    "fp": 6,
+    "fn": 6,
+    "n_ref": 106
+   }
+  }
+ },
+ "lines": {
+  "test_round1_10m": {
+   "n_ref": 24,
+   "n_pred": 53,
+   "n_recovered": 23,
+   "frac_recovered": 0.9583,
+   "length_R": 0.86,
+   "length_P": 0.937,
+   "length_F1": 0.897
+  },
+  "dev_round1_10m": {
+   "frac_recovered": 0.647,
+   "length_F1": 0.851,
+   "fragments_per_ref": 1.31
+  }
+ },
+ "flow": {
+  "jorf": {
+   "n_lines": 125,
+   "n_downslope": 51,
+   "n_flat": 74,
+   "n_no_dem": 0,
+   "slope_permil_median": 2.7,
+   "slope_permil_iqr": [
+    2.6,
+    3.1
+   ],
+   "azimuth_deg_weighted": 92,
+   "resultant_length": 0.99,
+   "flat_length_m_median": 419
+  },
+  "todgha": {
+   "n_lines": 14,
+   "n_downslope": 5,
+   "n_flat": 9,
+   "n_no_dem": 0,
+   "slope_permil_median": 5.4,
+   "slope_permil_iqr": [
+    5.1,
+    5.8
+   ],
+   "azimuth_deg_weighted": 107,
+   "resultant_length": 0.99,
+   "flat_length_m_median": 335
+  }
+ },
+ "change": {
+  "jorf": {
+   "n_windows": 12,
+   "area_km2": 35.4,
+   "lines": {
+    "early_km": 66.2,
+    "share_with_late": 0.9961,
+    "without_late_m": 257.7,
+    "late_km": 86.7,
+    "late_share_with_early": 0.7986
+   },
+   "pieces_without_late": {
+    "n": 13,
+    "total_m": 257.3,
+    "n_ge_20m": 5,
+    "ge_20m_range_m": [
+     21,
+     68
+    ],
+    "list": [
+     {
+      "window_id": "j80_w0_005_D",
+      "line_id": 40,
+      "length_m": 68.1,
+      "x": 370669.9,
+      "y": 3477396.4
+     },
+     {
+      "window_id": "j80_w4_021_C",
+      "line_id": 90,
+      "length_m": 49.2,
+      "x": 363602.4,
+      "y": 3485592.4
+     },
+     {
+      "window_id": "j80_w4_018_B",
+      "line_id": 16,
+      "length_m": 36.0,
+      "x": 361850.5,
+      "y": 3487140.7
+     },
+     {
+      "window_id": "j80_w4_019_B",
+      "line_id": 72,
+      "length_m": 23.3,
+      "x": 361339.7,
+      "y": 3485243.2
+     },
+     {
+      "window_id": "j80_w0_003_D",
+      "line_id": 31,
+      "length_m": 21.0,
+      "x": 369494.2,
+      "y": 3477938.9
+     },
+     {
+      "window_id": "j80_w4_018_B",
+      "line_id": 6,
+      "length_m": 14.3,
+      "x": 362727.0,
+      "y": 3486338.5
+     },
+     {
+      "window_id": "j80_w4_018_B",
+      "line_id": 11,
+      "length_m": 12.5,
+      "x": 362706.3,
+      "y": 3486856.0
+     },
+     {
+      "window_id": "j80_w4_016_A",
+      "line_id": 116,
+      "length_m": 11.0,
+      "x": 360533.7,
+      "y": 3486894.8
+     },
+     {
+      "window_id": "j80_w4_019_B",
+      "line_id": 74,
+      "length_m": 9.5,
+      "x": 361328.8,
+      "y": 3485367.5
+     },
+     {
+      "window_id": "j80_w4_019_C",
+      "line_id": 58,
+      "length_m": 5.0,
+      "x": 363514.1,
+      "y": 3485732.5
+     },
+     {
+      "window_id": "j80_w3_012_E",
+      "line_id": 50,
+      "length_m": 3.4,
+      "x": 356459.1,
+      "y": 3487410.5
+     },
+     {
+      "window_id": "j80_w4_019_C",
+      "line_id": 60,
+      "length_m": 2.6,
+      "x": 363514.8,
+      "y": 3485663.8
+     },
+     {
+      "window_id": "j80_w4_018_C",
+      "line_id": 2,
+      "length_m": 1.4,
+      "x": 363369.8,
+      "y": 3485946.3
+     }
+    ]
+   },
+   "shafts_validated": {
+    "n_early": 2690,
+    "n_late": 1992,
+    "5m": 0.2048,
+    "10m": 0.3498,
+    "15m": 0.3907,
+    "20m": 0.4193
+   },
+   "shafts_incl_unchecked": {
+    "n_early": 2693,
+    "n_late": 3986,
+    "5m": 0.528,
+    "10m": 0.9023,
+    "15m": 0.958,
+    "20m": 0.9777
+   },
+   "residual_shift_m": {
+    "n_windows_estimated": 12,
+    "norm_range": [
+     1.1,
+     6.9
+    ],
+    "n_applied": 5
+   },
+   "late_windows_in_progress": 11
+  },
+  "todgha": {
+   "area_km2": 4.48,
+   "n_early": 214,
+   "n_late": 422,
+   "shift_zt1_m": {
+    "dx": -3.37,
+    "dy": -12.05,
+    "n_pairs": 165,
+    "std_dx": 4.44,
+    "std_dy": 3.09,
+    "applied": true
+   },
+   "shafts_10m": 0.8458,
+   "lines": {
+    "n_early_lines": 7,
+    "early_m": 4175,
+    "early_km": 4.2,
+    "without_late_m": 259,
+    "share_without_late": 0.0621,
+    "n_lines_partial": 2,
+    "partial": [
+     {
+      "zone": "zt1",
+      "early_line": 125,
+      "length_m": 258.0,
+      "with_late_m": 226.2,
+      "n_early_shafts": 12,
+      "n_early_shafts_found": 9
+     },
+     {
+      "zone": "zt1",
+      "early_line": 131,
+      "length_m": 385.2,
+      "with_late_m": 157.8,
+      "n_early_shafts": 18,
+      "n_early_shafts_found": 6
+     }
+    ],
+    "per_line": [
+     {
+      "zone": "zt1",
+      "early_line": 125,
+      "length_m": 258.0,
+      "with_late_m": 226.2,
+      "n_early_shafts": 12,
+      "n_early_shafts_found": 9
+     },
+     {
+      "zone": "zt1",
+      "early_line": 126,
+      "length_m": 1256.2,
+      "with_late_m": 1256.2,
+      "n_early_shafts": 74,
+      "n_early_shafts_found": 60
+     },
+     {
+      "zone": "zt1",
+      "early_line": 127,
+      "length_m": 135.2,
+      "with_late_m": 135.2,
+      "n_early_shafts": 8,
+      "n_early_shafts_found": 8
+     },
+     {
+      "zone": "zt1",
+      "early_line": 131,
+      "length_m": 385.2,
+      "with_late_m": 157.8,
+      "n_early_shafts": 18,
+      "n_early_shafts_found": 6
+     },
+     {
+      "zone": "zt1",
+      "early_line": 132,
+      "length_m": 1692.7,
+      "with_late_m": 1692.7,
+      "n_early_shafts": 80,
+      "n_early_shafts_found": 76
+     },
+     {
+      "zone": "zt2",
+      "early_line": 123,
+      "length_m": 359.9,
+      "with_late_m": 359.9,
+      "n_early_shafts": 16,
+      "n_early_shafts_found": 16
+     },
+     {
+      "zone": "zt2",
+      "early_line": 124,
+      "length_m": 88.0,
+      "with_late_m": 88.0,
+      "n_early_shafts": 6,
+      "n_early_shafts_found": 6
+     }
+    ]
+   }
+  }
+ },
+ "s2": {
+  "jorf": {
+   "n_segments": 658,
+   "km": 129.0,
+   "n_lines": 125,
+   "visible_share": 0.324,
+   "visible_share_ci95": [
+    0.269,
+    0.377
+   ],
+   "control_visible_share": 0.098,
+   "under_vegetation_share": 0.002,
+   "contrast_median": 0.39,
+   "control_contrast_median": -0.04
+  },
+  "todgha": {
+   "n_segments": 37,
+   "km": 7.2,
+   "n_lines": 14,
+   "visible_share": 0.058,
+   "visible_share_ci95": [
+    0.0,
+    0.176
+   ],
+   "control_visible_share": 0.097,
+   "under_vegetation_share": 0.098,
+   "contrast_median": -0.27,
+   "control_contrast_median": -0.05
+  }
+ },
+ "landcover": {
+  "jorf": {
+   "s2_date": "2026-10-09",
+   "study_area": {
+    "area_km2": 35.407,
+    "bare_sparse": 0.97,
+    "low_vegetation": 0.014,
+    "vegetated": 0.016,
+    "ndvi_median": 0.07
+   },
+   "line_corridor_50m": {
+    "area_km2": 5.947,
+    "bare_sparse": 0.981,
+    "low_vegetation": 0.01,
+    "vegetated": 0.009,
+    "ndvi_median": 0.072
+   }
+  },
+  "todgha": {
+   "s2_date": "2026-09-24",
+   "study_area": {
+    "area_km2": 5.244,
+    "bare_sparse": 0.797,
+    "low_vegetation": 0.116,
+    "vegetated": 0.087,
+    "ndvi_median": 0.11
+   },
+   "line_corridor_50m": {
+    "area_km2": 0.731,
+    "bare_sparse": 0.832,
+    "low_vegetation": 0.103,
+    "vegetated": 0.065,
+    "ndvi_median": 0.109
+   }
+  }
+ },
+ "hexagon": {
+  "test_fold": 2,
+  "threshold": 0.3,
+  "init_model_sha256": "f532ef8126e2b1ce123513f972c142008f34e9d0c4897d5f2276163a8aaee0ac",
+  "n_ref_test": 68,
+  "n_windows": 13,
+  "n_shafts": 457,
+  "test_adapted_5m": {
+   "tp": 59,
+   "fp": 273,
+   "fn": 9,
+   "P": 0.178,
+   "R": 0.868,
+   "F1": 0.295,
+   "F1_ci95": [
+    0.06,
+    0.49
+   ]
+  },
+  "rotation_adapted_5m": {
+   "per_fold_F1": [
+    0.654,
+    0.594,
+    0.295,
+    0.191
+   ],
+   "mean": 0.434,
+   "mean_ci95_t": [
+    0.08,
+    0.79
+   ]
+  },
+  "test_zero_shot_5m": {
+   "tp": 0,
+   "fp": 34,
+   "fn": 68,
+   "P": 0.0,
+   "R": 0.0,
+   "F1": 0.0,
+   "F1_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "rotation_zero_shot_5m": {
+   "per_fold_F1": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "mean_ci95_t": [
+    0.0,
+    0.0
+   ]
+  },
+  "test_baseline_5m": {
+   "tp": 6,
+   "fp": 2070,
+   "fn": 62,
+   "P": 0.003,
+   "R": 0.088,
+   "F1": 0.006,
+   "F1_ci95": [
+    0.0,
+    0.02
+   ]
+  },
+  "rotation_baseline_5m": {
+   "per_fold_F1": [
+    0.15,
+    0.022,
+    0.006,
+    0.04
+   ],
+   "mean": 0.054,
+   "mean_ci95_t": [
+    -0.05,
+    0.16
+   ]
+  },
+  "init_20261108": {
+   "init_model_sha256": "168d6206a64564416db3db0eed79ab3796274fe2ef2497664cb4c2093b823faf",
+   "test_F1_5m": 0.382,
+   "test_F1_ci95": [
+    0.09,
+    0.58
+   ],
+   "rotation_mean_F1_5m": 0.505
+  }
+ },
+ "spacing": {
+  "jorf_dev": {
+   "n": 3070,
+   "median_m": 20.5,
+   "iqr_m": [
+    16.2,
+    26.3
+   ]
+  },
+  "todgha_adaptation": {
+   "n": 389,
+   "median_m": 15.1,
+   "iqr_m": [
+    9.9,
+    16.2
+   ]
+  }
+ },
+ "late_only": {
+  "km": 17.5,
+  "n_pieces_gt_50m": 67,
+  "pieces_gt_50m_km": 16.8,
+  "pieces_gt_50m_without_1970_shaft_km": 11.0,
+  "unchecked_within_10m_of_a_line": 1980,
+  "unchecked_n": 1994,
+  "unchecked_line_distance_median_m": 0.6
+ },
+ "figures": {
+  "change_banner": {
+   "side_m": 800,
+   "early_km": 4.38,
+   "red_pieces_m": [],
+   "n_red_pieces": 0,
+   "red_line_ids": []
+  },
+  "hexagon_rings": {
+   "side_m": 440,
+   "n_shafts": 39
+  },
+  "detections_side_m": 600
+ },
+ "params": {
+  "line_buffer_m": 25,
+  "main_tol_m": 10,
+  "shift_from_matches_m": 25,
+  "shift_min_pairs": 20,
+  "shift_apply_above_m": 5,
+  "flat_drop_m": 3.0,
+  "min_piece_m": 1.0
+ },
+ "commands": {
+  "annotations": "QGIS annotation; python scripts/check_annotations.py <file>",
+  "georef": "python scripts/auto_gcps.py --config configs/auto_gcps*.yaml; python scripts/merge_gcps.py (A021 c)",
+  "detection": "python scripts/train_heatmap.py --config configs/heatmap.yaml --cv / --final; python scripts/evaluate_test.py --config configs/heatmap.yaml --model data/interim/heatmap/model_final.pt --confirm-test",
+  "lines": "python scripts/tune_lines.py --config configs/lines_round1.yaml; python scripts/evaluate_test_lines.py --heatmap configs/heatmap.yaml --lines configs/lines_round1.yaml --model data/interim/heatmap/model_final.pt --out-dir data/interim/test_lines_round1 --confirm-test",
+  "flow": "python scripts/orient_lines.py (see README)",
+  "change": "python scripts/compare_dates.py --config configs/compare_todgha_1970_1980.yaml; python scripts/compare_dates_windows.py --config configs/compare_jorf_1970_1980.yaml (and _all.yaml)",
+  "s2": "python scripts/change_s2.py --config configs/change_s2.yaml (and change_s2_todgha.yaml)",
+  "landcover": "python scripts/landcover_s2.py --config configs/landcover_s2.yaml",
+  "hexagon": "python scripts/run_hexagon_transfer.py --config configs/heatmap_hexagon.yaml --confirm-test"
+ }
+}

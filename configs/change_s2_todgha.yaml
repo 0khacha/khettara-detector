@@ -1,0 +1,12 @@
+# First-pass change indicators 1980 (HEXAGON) -> 2026 (Sentinel-2) for the lower Todgha (scripts/change_s2.py).
+lines: data/processed/lines/D3C1216-100126A022_khettaras_oriented.gpkg   # owner-drawn 1980 lines, UTM, oriented
+layer: khettaras
+red_tif: data/raw/sentinel2/S2B_30RTV_20260924_0_L2A/red.tif    # B04, 10 m (STAC window, 0% cloud)
+nir_tif: data/raw/sentinel2/S2B_30RTV_20260924_0_L2A/nir.tif    # B08
+s2_date: 2026-09-24
+boa_offset: -1000          # processing baseline 05.13: reflectance = (DN + offset) / 10000
+margin_m: 500
+params: {segment_m: 200, step_m: 10, core_m: 5, flank_m: [30, 60], ndvi_veg: 0.25}
+control: {offset_m: 150, visible_quantile: 0.90}
+zones_geojson: configs/splits/D3C1216-100126A022_zones.geojson
+out: data/processed/change/D3C1216-100126A022_change_s2.gpkg

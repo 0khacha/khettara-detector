@@ -1,0 +1,9 @@
+# Copernicus DEM GLO-30 (public COGs on AWS Open Data). Licence + attribution: docs/data_licences.md.
+aoi_file: configs/aoi.yaml
+aoi_names: [todgha_soufla]
+url_template: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM/Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM.tif
+raw_dir: data/raw/dem/copernicus_glo30
+mosaic_utm: data/interim/dem/copernicus_glo30_todgha_utm30.tif
+dst_crs: EPSG:32630
+resolution: 30.0
+margin_deg: 0.05

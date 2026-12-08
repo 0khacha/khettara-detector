@@ -1,0 +1,10 @@
+# Pre-fill of the 1970 Todgha windows (CORONA strip d) for the annotator to check. Independent of the 1980 annotations
+# (no 1980 information is used, so 1970 -> 1980 change is not biased towards "unchanged").
+gpkg: data/annotations/DS1110-2221DF004.gpkg
+raster: data/raw/corona/DS1110-2221DF004/DS1110-2221DF004_d.tif
+strip_idx: 0
+windows: [t70_zt1, t70_zt2]
+blob: {min_sigma: 0.8, max_sigma: 2.5, num_sigma: 5, threshold: 0.6, bright: false}   # dark dots; threshold chosen 2026-11-09 by eye on the 1970 image only (0.4 too noisy, 1.0 misses lines)
+chain: {min_spacing: 3.0, max_spacing: 12.0, max_turn_deg: 25.0, min_chain: 4, max_gap_ratio: 2.5}  # 1980 spacing ~15 m = ~7 px at ~2.1 m/px
+tile: {size: 1024, overlap: 64}
+nodata: 0

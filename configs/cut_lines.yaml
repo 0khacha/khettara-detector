@@ -1,0 +1,39 @@
+# Annotator correction of 2026-12-08 (scripts/cut_unsupported_lines.py): lines must not continue where no shaft is
+# visible (wadi crossings, fields, groves). Rule and image test: see the script docstring. No shaft is added, moved or
+# deleted.
+max_gap_m: 30          # candidate stretches: more than 30 m from every annotated shaft (gap > 60 m, ~3 x median spacing)
+at_shaft_m: 5          # cut points: the shafts bounding the gap
+shaft_to_line_m: 10
+min_shafts: 2
+control_offset_m: 40   # parallel control lines for the mound test
+min_auc_margin: 0.4    # image test used only if annotated shafts vs random AUC <= 0.1 or >= 0.9 (HEXAGON A021, AUC 0.85: its
+                       # peak test kept the 161 m wadi diagonal and removed two gaps with a visible mound, both
+                       # contradicted on the captures of 2026-12-08, so 0.85 is not enough)
+tag: "20261208"
+note: "split on 2026-12-08: line part without visible shafts removed (annotator correction)"
+files:
+  - name: jorf_1970      # README banner square only
+    annotations: data/annotations/DS1110-2221DF004.gpkg                     # scan pixels
+    projected: data/processed/annotations/DS1110-2221DF004_utm.gpkg          # same ids, EPSG:32630 (strip c, TPS)
+    zone: [359200, 3486350, 360000, 3487150]                                 # = configs/figures.yaml change_banner
+    image: data/interim/corona_georef/DS1110-2221DF004_c.tif
+  - name: jorf_1980      # README banner square only
+    annotations: data/annotations/D3C1216-100126A021_jorf1980.gpkg          # EPSG:32630
+    zone: [359200, 3486350, 360000, 3487150]
+    image: data/interim/hexagon_georef/D3C1216-100126A021_c.tif
+    max_gap_no_image_m: 50   # used only if the image test is not usable
+  - name: todgha_1970    # all lines of the Todgha windows (CORONA strip d)
+    annotations: data/annotations/DS1110-2221DF004.gpkg
+    windows: [t70_zt1, t70_zt2]
+    gcps: data/raw/corona/gcps/DS1110-2221DF004_d_local.points               # scan px -> map, as compare_dates.py
+    strip_idx: 0
+    image: data/raw/corona/DS1110-2221DF004/DS1110-2221DF004_d.tif           # raw scan, read in scan pixels
+    max_gap_no_image_m: 50   # as jorf_1980: shafts along tree-lined channels cannot be told from trees
+    keep:   # annotator decision of 2026-12-08
+      - line: 127
+        at: [278043.2, 3480843.2]   # middle of the 137 m stretch (map, before the zt1 shift)
+        reason: "annotator: 8 shafts annotated in 1980 along it; 1970 presence not visible on the image, kept from 1980"
+  - name: todgha_1980    # all lines of the file
+    annotations: data/annotations/D3C1216-100126A022.gpkg                   # EPSG:32630
+    image: data/interim/hexagon_georef/D3C1216-100126A022_e.tif
+    max_gap_no_image_m: 50   # as jorf_1980: shafts along tree-lined channels cannot be told from trees

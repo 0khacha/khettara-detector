@@ -1,0 +1,33 @@
+# Heatmap shaft detector (small U-Net). Trained on dev folds only; the test fold is never read.
+splits_config: configs/splits.yaml
+pixel_size_m: 1.8          # nominal KH-4B; converts metre tolerances to pixels until georeferenced
+nodata: 0
+seed: 20261107
+data:
+  train_modes: [from_scratch, preannotated]   # pre-annotated (checked by the annotator) windows: training only
+  eval_modes: [from_scratch]                  # scored windows (pre-annotated ones are biased toward the baseline)
+  clip_z: 6.0              # robust z-score per window, clipped and divided by this
+model:
+  base: 16
+  depth: 3
+target:
+  sigma_px: 1.5            # Gaussian target; mound FWHM ~4 px (w4_018 descriptive stats)
+train:
+  crop: 128
+  batch: 16
+  steps: 3000
+  lr: 0.002
+  weight_decay: 0.0001
+  pos_frac: 0.6            # fraction of crops centred near a shaft (rest uniform over all train windows)
+  aug_flip_rot: true       # D4 flips/rotations; note: changes the shadow direction (single sun angle per frame)
+  aug_gain: 0.15           # random contrast/brightness jitter (fraction)
+infer:
+  tile: 256
+  margin: 32
+  nms_px: 2
+  thresholds: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
+  threshold: 0.4           # chosen 2026-11-08 on pooled out-of-fold F1@5m (folds v2); used for the final model and test
+eval:
+  bootstrap_tile_px: 120   # ~250 m at the measured ~2.1 m per scan pixel; tiles resampled for the test F1 CI
+  bootstrap_resamples: 2000
+out_dir: data/interim/heatmap

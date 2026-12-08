@@ -1,0 +1,8 @@
+# Sentinel-2 L2A reference clips (GCP picking, context). Raw .SAFE.zip stays untouched in data/raw/.
+products:
+  - zip: data/raw/sentinel2/S2C_MSIL2A_20261009T105951_N0513_R094_T30RUV_20261009T143810.SAFE.zip
+    name: T30RUV_20261009
+clip_aoi:                 # lon/lat box (EPSG:4326): strip c of DS1110-2221DF004 with margin
+  bounds: [-4.85, 31.35, -4.05, 31.70]
+dst_crs: EPSG:32630
+out_dir: data/interim/sentinel2

@@ -1,0 +1,16 @@
+{"type": "FeatureCollection",
+ "crs": {"type": "name", "properties": {"name": "EPSG:32630"}},
+ "features": [
+  {"type": "Feature",
+   "properties": {"zone_id": "zt1", "n_sections": 2, "folds": [0, 1],
+                  "notes": "eastern Ghallil field: 2-4 parallel lines from x 277.1 km (hamlet) to the walled plot at x 280.8 km; measured at 2 m, 2026-11-08 (owner: B4-0I, B4-1I); 100 m margin"},
+   "geometry": {"type": "Polygon", "coordinates": [[[277000, 3481150], [280900, 3480500], [280900, 3479600], [277000, 3480150], [277000, 3481150]]]}},
+  {"type": "Feature",
+   "properties": {"zone_id": "zt2", "n_sections": 2, "folds": [2, 3],
+                  "notes": "ring-mound lines (light ring, dark centre) from x 271.2 km to the seguia at the oasis edge x ~273.2 km, plus a second line from the SW near x 273.0; measured at 1 m, 2026-11-08; 100 m margin"},
+   "geometry": {"type": "Polygon", "coordinates": [[[271100, 3480900], [273350, 3480900], [273350, 3480200], [271100, 3480350], [271100, 3480900]]]}},
+  {"type": "Feature",
+   "properties": {"zone_id": "zt3", "n_sections": 1, "folds": [3],
+                  "notes": "short line of ~12 ring mounds, ~250 m, NW-SE on the right bank of a wadi (x 273.65-273.83, y 3484.62-3484.42); measured at 1 m, 2026-11-08; >= 3.5 km from zt2, same fold as zt2 east"},
+   "geometry": {"type": "Polygon", "coordinates": [[[273550, 3484720], [273930, 3484720], [273930, 3484320], [273550, 3484320], [273550, 3484720]]]}}
+ ]}

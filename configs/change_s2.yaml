@@ -1,0 +1,17 @@
+# First-pass change indicators on Sentinel-2 for 1970 khettara lines (src/khettara/change/s2.py).
+lines: data/processed/lines/DS1110-2221DF004_khettaras_oriented.gpkg   # 1970 reference lines, UTM, oriented
+layer: khettaras
+s2_zip: data/raw/sentinel2/S2C_MSIL2A_20261009T105951_N0513_R094_T30RUV_20261009T143810.SAFE.zip
+s2_date: 2026-10-09
+boa_offset: -1000          # L2A processing baseline >= 04.00: reflectance = (DN + offset) / 10000
+margin_m: 500
+params:
+  segment_m: 200
+  step_m: 10
+  core_m: 5
+  flank_m: [30, 60]
+  ndvi_veg: 0.25
+control:
+  offset_m: 150            # control = same line shifted sideways (both sides), usually between khettaras
+  visible_quantile: 0.90   # visible threshold = this quantile of control contrast (~10% false "visible")
+out: data/processed/change/DS1110-2221DF004_change_s2.gpkg

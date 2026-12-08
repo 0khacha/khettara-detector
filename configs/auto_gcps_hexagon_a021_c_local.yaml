@@ -1,0 +1,19 @@
+# Local GCP refinement of HEXAGON A021 segment c at its east end (Jorf z1 regions B/C), vs Sentinel-2 T30RUV.
+corona: data/raw/hexagon/D3C1216-100126A021/D3C1216-100126A021_c.tif
+reference: data/interim/sentinel2/T30RUV_20261009_TCI_clip.tif
+init_points: data/raw/hexagon/gcps/D3C1216-100126A021_c.points
+seed: 20261109
+coarse: {corona_factor: 40, reference_factor: 4, max_ratio: 0.85, ransac_px: 4}   # ignored (init_points)
+fine:
+  corona_factor: 10
+  patch_px: 96
+  step_px: 400
+  row_step_px: 400
+  col_range: [200, 3800]
+  row_range: [8000, 14200]
+  n_rows: 9
+  edge_px: 1200
+  max_shift_px: 15
+  ncc_min: 0.3
+outliers: {pano_n_sigma: 3.5, pano_min_m: 30, loo_max_m: 40}
+out_points: data/raw/hexagon/gcps/D3C1216-100126A021_c_local.points

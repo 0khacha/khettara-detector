@@ -1,0 +1,22 @@
+# Automatic GCPs for CORONA strip d (1970) against georeferenced HEXAGON 1980 (segments e+f, 10 m).
+corona: data/raw/corona/DS1110-2221DF004/DS1110-2221DF004_d.tif
+reference: data/interim/hexagon_georef/D3C1216-100126A022_ef_10m.tif   # HEXAGON 1980 e+f (GCP block-CV 3-6 m) at 10 m: closer to 1970 film than Sentinel-2 2026
+seed: 20261108
+coarse:
+  corona_factor: 24        # scan px per coarse px (~50 m)
+  reference_factor: 4      # 10 m -> 40 m
+  max_ratio: 0.85
+  ransac_px: 4             # coarse px
+fine:
+  corona_factor: 5         # scan read at ~10 m for patch resampling
+  patch_px: 128        # reference px (1.28 km)
+  step_px: 500          # grid spacing along the strip, scan px (~1 km)
+  n_rows: 9            # grid rows across the strip
+  edge_px: 600             # keep away from film edges, scan px
+  max_shift_px: 12         # reference px (120 m) beyond the coarse model
+  ncc_min: 0.3          # chosen 2026-11-08: best spread; LOO filter removes bad matches
+outliers:
+  pano_n_sigma: 3.5        # panoramic-form robust fit: disable residuals > median + 3.5 robust sigma ...
+  pano_min_m: 30           # ... and never below 30 m (3 Sentinel-2 px)
+  loo_max_m: 40            # then disable GCPs whose leave-one-out TPS error exceeds this (4 Sentinel-2 px)
+out_points: data/raw/corona/gcps/DS1110-2221DF004_d.points
