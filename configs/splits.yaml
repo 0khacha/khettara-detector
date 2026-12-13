@@ -1,0 +1,33 @@
+# Spatial blocks + annotation windows. Changing this changes the evaluation protocol: ask first.
+frame_id: DS1110-2221DF004
+strips:            # in frame order (verified visually: d -> c -> b -> a)
+  - data/raw/corona/DS1110-2221DF004/DS1110-2221DF004_d.tif
+  - data/raw/corona/DS1110-2221DF004/DS1110-2221DF004_c.tif
+  - data/raw/corona/DS1110-2221DF004/DS1110-2221DF004_b.tif
+  - data/raw/corona/DS1110-2221DF004/DS1110-2221DF004_a.tif
+blocks:
+  width_px: 4000          # ~7 km at 1.8 m
+  buffer_px: 300          # no-man's-land between bands (> tile size + a few shaft spacings)
+  strip_end_buffer_px: 1500  # scan segments overlap by an uncertain amount; exclude ends
+  n_folds: 5
+  test_fold: 4            # fixed before any results; touched only for final numbers
+windows:
+  size_px: 1500           # random windows, ~2.7 km, annotated exhaustively
+  candidates_per_fold: 10
+  top_density_per_fold: 0  # disabled 2026-11-07: baseline density picked oases and rock texture, not khettaras
+  random_per_fold: 2       # random windows (honest false-positive rate); never placed on a zone
+  preannotated_per_train_fold: 0   # disabled with top_density; re-enable once the baseline is tuned
+  min_valid_frac: 0.9
+  # Zones where khettara lines are visible, drawn by eye from 1/4-res overviews of every block (2026-11-07).
+  # Each zone is cut into windows inside single blocks (buffers dropped), so fold assignment stays clean.
+  zones_csv: configs/splits/DS1110-2221DF004_zones.csv
+  zone_window_max_px: 1500
+# Fold regions v2 (2026-11-08, owner-approved protocol change, see docs/experiments.md):
+# zone windows are cut into scoring units by these rectangles; parts outside every region (buffers) are dropped.
+# Random (empty) windows keep their window-level fold. Overrides the block folds for zone windows.
+fold_regions_csv: configs/splits/DS1110-2221DF004_fold_regions.csv
+seed: 20261106
+baseline_config: configs/baseline_blob.yaml   # ranks candidate windows; fills pre-annotated windows
+output:
+  gpkg: data/processed/splits/DS1110-2221DF004_splits.gpkg
+  windows_csv: configs/splits/DS1110-2221DF004_windows.csv   # versioned: annotations depend on it

@@ -1,0 +1,8 @@
+# Sentinel-2 L2A window downloads from the public Element 84 STAC / AWS Open Data COGs
+# (same Copernicus data and licence as the Copernicus Data Space products; see docs/data_licences.md).
+stac_item_url: https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/{id}
+items:
+  - id: S2B_30RTV_20260924_0_L2A     # 0.0% cloud/shadow over todgha_soufla (SCL), chosen 2026-11-08; 2026-10-09 had 36.5%
+    bounds_lonlat: [-5.90, 31.25, -5.00, 31.65]   # HEXAGON segments e + f footprint with margin
+assets: [visual, red, nir, scl]   # TCI, B04, B08 (10 m), SCL (20 m)
+raw_dir: data/raw/sentinel2       # window downloads land in <raw_dir>/<id>/ and are not modified afterwards

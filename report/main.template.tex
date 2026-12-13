@@ -1,0 +1,205 @@
+% Template: every number comes from results/results.json; render with
+%   python scripts/build_results.py --render-only     (writes report/main.tex)
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\title{Khettaras from declassified satellite imagery: automated shaft detection on CORONA (1970), a preliminary transfer to HEXAGON (1980), and change 1970--1980--2026 at Jorf and in the lower Todgha (Morocco)}
+\author{Mohamed Khacha}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Khettaras (qanats) are underground galleries that bring groundwater to oases. Their vertical access shafts leave lines of spoil mounds that are visible from space.
+We map khettara shafts and lines on declassified 1970 CORONA KH-4B imagery at Jorf and measure what changed by 1980 (KH-9 HEXAGON) and 2026 (Sentinel-2).
+A small U-Net heatmap detector, trained on hand-annotated shafts, reaches $F_1 = {{detection.test.unet_5m.F1:.3f}}$ (95\% CI {{detection.test.unet_5m.F1_ci95.0:.2f}}--{{detection.test.unet_5m.F1_ci95.1:.2f}}) at a 5\,m tolerance on a spatially held-out test band of {{detection.test.n_ref:,}} shafts, against {{detection.test.baseline_5m.F1:.3f}} for a classical blob detector. Linking the detected shafts recovers {{lines.test_heldout.10m.n_recovered}} of the {{lines.test_heldout.10m.n_ref}} test khettaras (length $F_1$ {{lines.test_heldout.10m.length_F1:.3f}} at 10\,m).
+In a preliminary transfer to KH-9 HEXAGON imagery of the lower Todgha valley, the model finds no shafts without adaptation ($F_1 = {{hexagon.test_zero_shot_5m.F1:.2f}}$). Adapted with hand labels and pseudo labels and scored on hand labels only, it reaches a mean $F_1@5$\,m of {{hexagon.pseudo.pseudo_trained_on_manual.mean_F1:.2f}} over four spatially blocked folds (block-bootstrap 95\% CI {{hexagon.pseudo.pseudo_trained_on_manual.mean_ci95.0:.2f}}--{{hexagon.pseudo.pseudo_trained_on_manual.mean_ci95.1:.2f}}; t-based CI across folds {{hexagon.pseudo.pseudo_trained_on_manual.mean_ci95_t.0:.2f}}--{{hexagon.pseudo.pseudo_trained_on_manual.mean_ci95_t.1:.2f}}). This test rests on {{annotations.todgha_1980.n_shafts}} hand-labelled shafts in {{annotations.todgha_1980.n_windows}} windows.
+Comparing annotations of both dates, {{change.jorf.lines.share_with_late:.1%}} of the {{change.jorf.lines.early_km}}\,km of 1970 khettara lines at Jorf have a 1980 line within {{params.line_buffer_m}}\,m. In the lower Todgha, {{change.todgha.lines.share_without_late:.1%}} of {{change.todgha.lines.early_km}}\,km of 1970 lines have no 1980 line drawn.
+In 2026, Sentinel-2 at 10\,m shows a surface trace along {{s2.jorf.visible_share:.1%}} of the Jorf 1970 line length (shifted controls: {{s2.jorf.control_visible_share:.1%}}) and no more than the controls in the Todgha. This is a lower bound on surviving traces, not a survival rate.
+Nothing in this study was checked in the field.
+\end{abstract}
+
+\section{Introduction}
+Khettaras are the Moroccan form of the qanat: a gently sloping gallery dug from a water-bearing piedmont to the fields, with vertical shafts used to dig and clean it.
+In the oases of southern Morocco many have dried up as groundwater pumping increased \cite{khardi2023,beraaouz2022}.
+Their shafts are surrounded by rings of excavated material. Seen from above, a khettara is a line of small mounds, which makes historical high-resolution imagery a record of where khettaras existed.
+
+Declassified US reconnaissance imagery (CORONA, 1960--1972; HEXAGON, 1971--1984) is the oldest high-resolution satellite imagery available for the region.
+Deep detectors of qanat shafts on such imagery have been demonstrated on CORONA in Iraq \cite{soroush2020} and on HEXAGON in Afghanistan and Iran, with a test near Rissani in Morocco \cite{bulawka2024}. Automatic detection of Moroccan khettaras is therefore not new.
+This study contributes:
+(i) a shaft detector and line builder evaluated on spatially separated test data on a 1970 CORONA frame;
+(ii) a preliminary transfer test to HEXAGON in a second valley;
+(iii) a line-by-line 1970$\rightarrow$1980 comparison from separate annotations of both dates;
+(iv) a 2026 Sentinel-2 assessment with explicit controls.
+
+\section{Related work}
+Soroush et al.\ \cite{soroush2020} detected qanat shafts with CNNs on CORONA imagery of the Erbil Plain. Buławka et al.\ \cite{bulawka2024} trained YOLOv9 on HEXAGON imagery and synthetic data from Afghanistan and Iran, tested it on HEXAGON in those countries and near Rissani (Morocco) and on CORONA in Iran, and note that black-and-white CORONA has been limited in CNNs by a high rate of false positives.
+Karez in Turpan have been mapped with YOLOv5 on Google Earth images and grouped into lines by clustering \cite{li2022}, and detections have been screened with geospatial rules and checked in the field \cite{ilniyaz2025}.
+For Morocco, Lightfoot \cite{lightfoot1996} studied khettaras and progressive desiccation, and Hayes-Rich et al.\ \cite{hayesrich2023} assessed by remote sensing the distribution and status of khettaras.
+For the Todgha valley, de Haas and El Ghanjou \cite{dehaas2000} write that the streams become entirely subsurface after Tinghir and that the lower Todgha therefore relies on khettaras; they report that farmers of the Ghallil plain depend on diesel pumps.
+
+\section{Study areas and data}
+\paragraph{Jorf (method pilot).}
+CORONA KH-4B frame DS1110-2221DF004 (1970-06-03, forward camera; four scan strips). Strip c covers the Jorf khettara field in two zones, z1 and z2.
+For 1980 we use HEXAGON frames D3C1216-100126A021 (segment c) and D3C1216-100126A022 (segment b), both of 1980-07-02.
+\paragraph{Lower Todgha.}
+HEXAGON D3C1216-100126A022, segments e and f, covers the lower Todgha. Three khettara zones (zt1--zt3) were delimited by inspection at 1\,m.
+Strip d of the same CORONA frame covers zt1 and zt2 in 1970.
+\paragraph{Other data.}
+Sentinel-2 L2A (tile T30RUV, 2026-10-09; tile T30RTV, 2026-09-24) and the Copernicus DEM GLO-30.
+Google Earth and Google Maps imagery were not used, because their terms forbid deriving data from them.
+
+\paragraph{Annotations.}
+All annotations were made in QGIS by one annotator, the author, on the raw scans (CORONA) or on the georeferenced scans (HEXAGON), following a written guide.
+\begin{itemize}
+\item \textbf{CORONA 1970:} {{annotations.jorf_1970.n_shafts:,}} shafts and {{annotations.jorf_1970.n_lines}} lines ({{annotations.jorf_1970.lines_km}}\,km) at Jorf; {{annotations.todgha_1970.n_shafts}} shafts and {{annotations.todgha_1970.n_lines}} lines in Todgha zt1/zt2. The Todgha shafts come from a checked pre-fill made by a classical blob detector that used no 1980 information.
+\item \textbf{HEXAGON 1980, Todgha:} {{annotations.todgha_1980.n_shafts}} shafts and {{annotations.todgha_1980.n_lines}} lines, annotated from scratch.
+\item \textbf{HEXAGON 1980, Jorf:} annotated without displaying the 1970 annotations, starting from a pre-fill made by the HEXAGON U-Net (Section~\ref{sec:transfer}). The {{annotations.jorf_1980.n_windows}} windows contain {{annotations.jorf_1980.n_validated:,}} shafts placed or kept by the annotator and {{annotations.jorf_1980.n_lines}} lines ({{annotations.jorf_1980.lines_km}}\,km), of which {{annotations.jorf_1980.n_added_after_check}} shafts and {{annotations.jorf_1980.n_lines_added_after_check}} lines were added after the first comparison (Section~\ref{sec:change}). They also contain {{annotations.jorf_1980.n_unchecked:,}} pre-fill points left unchecked; {{annotations.jorf_1980.n_windows_in_progress}} of the {{annotations.jorf_1980.n_windows}} windows are therefore still ``in progress''.
+\end{itemize}
+
+\section{Methods}
+\subsection{Georeferencing}
+Panoramic scans were registered automatically: a coarse SIFT match against Sentinel-2, then phase correlation of 1.28\,km patches gives dense ground control points (GCPs).
+Outliers are removed with a robust fit of an empirical panoramic form and a thin-plate-spline (TPS) leave-one-out filter, and the scan is warped with a TPS.
+Where global matching fails (CORONA strip d, the east end of HEXAGON A021 c), GCPs are matched locally against already registered HEXAGON imagery.
+The error is measured by block cross-validation: GCPs in bands of {{georef.corona_c.block_cv.band_px:.0f}} scan columns are held out in turn and predicted from the others. Median / RMSE:
+\begin{itemize}
+\item CORONA strip c ({{georef.corona_c.n_gcps}} GCPs): {{georef.corona_c.block_cv.median}} / {{georef.corona_c.block_cv.rmse}}\,m;
+\item CORONA strip d, Todgha ({{georef.corona_d_local.n_gcps}} local GCPs): {{georef.corona_d_local.block_cv.median}} / {{georef.corona_d_local.block_cv.rmse}}\,m;
+\item HEXAGON A022 e and f: {{georef.hexagon_a022_e.block_cv.median}} / {{georef.hexagon_a022_e.block_cv.rmse}}\,m and {{georef.hexagon_a022_f.block_cv.median}} / {{georef.hexagon_a022_f.block_cv.rmse}}\,m;
+\item HEXAGON A021 c ({{georef.hexagon_a021_c.n_gcps}} GCPs): {{georef.hexagon_a021_c.block_cv.median}} / {{georef.hexagon_a021_c.block_cv.rmse}}\,m; A022 b: {{georef.hexagon_a022_b.block_cv.median}} / {{georef.hexagon_a022_b.block_cv.rmse}}\,m.
+\end{itemize}
+These errors are measured against the 10\,m Sentinel-2 image (or the HEXAGON image for strip d), whose own error is not included.
+
+\subsection{Evaluation protocol}
+Jorf zone windows were cut into five column-band regions (A--E) with 300\,px buffers between them.
+The test band was drawn among A, B and C before any model was run (\texttt{numpy} \texttt{default\_rng(20261108)}; band A, {{detection.test.n_ref:,}} shafts, annotated from scratch); pre-annotated windows were used only for training.
+Shafts are matched one-to-one with a maximum matching within 3, 5 or 10\,m. These tolerances are converted to scan pixels with the nominal {{detection.pixel_size_m_nominal}}\,m/px; measured with the strip-c TPS on the test band, one scan pixel is {{detection.test_band_scale.m_per_px_along_scan}}\,m along and {{detection.test_band_scale.m_per_px_across_scan}}\,m across the scan, so the 5\,m tolerance is {{detection.test_band_scale.tol_5m_on_ground_m.0}}--{{detection.test_band_scale.tol_5m_on_ground_m.1}}\,m on the ground.
+Confidence intervals come from a block bootstrap over 120\,px tiles. Every use of a test set is logged.
+
+\subsection{Shaft detector and lines}
+The detector is a small U-Net (depth 3, 16 base channels) that regresses a Gaussian heatmap ($\sigma = 1.5$\,px) with a focal loss; peaks are taken with non-maximum suppression.
+The decision threshold ({{detection.threshold}}) was chosen on out-of-fold dev predictions.
+The baseline is a Laplacian-of-Gaussian blob detector with a chain filter, grid-searched on the same dev units.
+Lines are built by greedy linking: at most two links per shaft, a turn limit, gap bridging along the line's direction, and every link within {{params.row_dev_max_deg:g}}$^\circ$ of the local direction of the shaft rows (estimated from the surrounding shafts), so that fragments in neighbouring parallel rows are not joined across; the parameters were tuned on the dev units.
+Flow direction is taken from the DEM drop along each line; a line with a drop below {{params.flat_drop_m}}\,m is left undecided.
+
+\subsection{Preliminary transfer to HEXAGON}\label{sec:transfer-method}
+The four Todgha HEXAGON folds were fixed before any draw: sections of the khettara zones separated by 400\,m buffers, plus random windows to measure false positives.
+The test fold was drawn at random (seed 20261109; fold {{hexagon.test_fold}}). The Jorf model was fine-tuned on the three other folds at 1.5\,m/px, and its threshold was chosen by inner cross-validation on those folds.
+Confidence intervals come from a spatial block bootstrap over 250\,m tiles. A 4-fold rotation is reported as a secondary result.
+
+\subsection{Change 1970$\rightarrow$1980}\label{sec:change-method}
+No model is involved in this step. 1970 shafts and lines are mapped with the CORONA GCPs. In each compared area, one residual translation is estimated from one-to-one shaft pairs within {{params.shift_from_matches_m}}\,m (at least {{params.shift_min_pairs}} pairs) and applied if it exceeds {{params.shift_apply_above_m}}\,m.
+Shafts are paired only to estimate this translation. Change is measured on lines: the length of each 1970 line that has a 1980 line within {{params.line_buffer_m}}\,m, and the reverse. No shaft count is used for change (Section~\ref{sec:change}).
+The compared area is ground annotated on both dates and reliably georeferenced on both: {{change.jorf.area_km2}}\,km$^2$ at Jorf and {{change.todgha.area_km2}}\,km$^2$ in Todgha zt1 and zt2.
+
+\subsection{State in 2026 from Sentinel-2}
+\begin{itemize}
+\item \textbf{Visibility of the lines:} each line is cut into 200\,m segments. For each segment we compute a red-band contrast score (corridor of $\pm$5\,m minus flanks at 30--60\,m, divided by the flank standard deviation) and the corridor NDVI.
+\item \textbf{Controls:} the same segments shifted 150\,m to each side. A segment counts as ``visible'' if its score is above the 90th percentile of the controls, so about 10\% of control length is ``visible'' by construction. The 95\% CI of the visible share resamples whole lines.
+\item \textbf{Land cover:} NDVI classes per 10\,m pixel: bare or sparse ($<0.15$), low vegetation, and vegetated ($\geq 0.25$).
+\end{itemize}
+
+\section{Results}
+\subsection{Jorf, CORONA 1970}
+\begin{table}[h]\centering
+\caption{Test band A ({{detection.test.n_ref:,}} shafts). Scored once. CI: 95\% block bootstrap.}
+\begin{tabular}{lcccccc}\toprule
+ & P@5m & R@5m & F1@5m & 95\% CI & F1@10m & FP/Mpx (empty) \\ \midrule
+U-Net heatmap & {{detection.test.unet_5m.P:.3f}} & {{detection.test.unet_5m.R:.3f}} & \textbf{ {{detection.test.unet_5m.F1:.3f}} } & {{detection.test.unet_5m.F1_ci95.0:.2f}}--{{detection.test.unet_5m.F1_ci95.1:.2f}} & {{detection.test.unet_10m.F1:.3f}} & {{detection.test.fp_per_mpx_empty_unet}} \\
+LoG + chain baseline & {{detection.test.baseline_5m.P:.3f}} & {{detection.test.baseline_5m.R:.3f}} & {{detection.test.baseline_5m.F1:.3f}} & {{detection.test.baseline_5m.F1_ci95.0:.2f}}--{{detection.test.baseline_5m.F1_ci95.1:.2f}} & {{detection.test.baseline_10m.F1:.3f}} & {{detection.test.fp_per_mpx_empty_baseline}} \\ \bottomrule
+\end{tabular}\end{table}
+In dev cross-validation, the U-Net has a pooled $F_1@5$\,m of {{detection.cv.pooled_5m.F1:.3f}}; the weakest fold is z2 ($F_1$ {{detection.cv.fold_f1_5m.2:.2f}}).
+On the test band, lines built from the detected shafts recover {{lines.test_heldout.10m.n_recovered}} of {{lines.test_heldout.10m.n_ref}} khettaras, with length recall, precision and $F_1$ of {{lines.test_heldout.10m.length_R:.3f}}, {{lines.test_heldout.10m.length_P:.3f}} and {{lines.test_heldout.10m.length_F1:.3f}} at 10\,m ($F_1$ {{lines.test_heldout.5m.length_F1:.3f}} at 5\,m); this is the clean held-out scoring, without the row-direction rule. After the linking fix (not a clean held-out estimate: the rule was added after diagonal links across parallel rows were seen on a test-band image; its setting was chosen on the dev units): {{lines.test_after_fix.10m.n_recovered}} of {{lines.test_after_fix.10m.n_ref}}, length $F_1$ {{lines.test_after_fix.10m.length_F1:.3f}} at 10\,m and {{lines.test_after_fix.5m.length_F1:.3f}} at 5\,m. On the dev units the same parameters give {{lines.dev_round1_10m.fragments_per_ref}} pieces per khettara.
+Shaft spacing on the dev units is {{spacing.jorf_dev.median_m}}\,m (median; IQR {{spacing.jorf_dev.iqr_m.0}}--{{spacing.jorf_dev.iqr_m.1}}\,m; {{spacing.jorf_dev.n:,}} shafts). Of {{flow.jorf.n_lines}} 1970 lines, {{flow.jorf.n_downslope}} have a DEM drop of at least {{params.flat_drop_m}}\,m; they fall at {{flow.jorf.slope_permil_median}}\,\textperthousand\ (median) with a length-weighted mean azimuth of {{flow.jorf.azimuth_deg_weighted}}$^\circ$.
+
+\subsection{Preliminary transfer to HEXAGON, lower Todgha}\label{sec:transfer}
+These results are preliminary. They come from {{annotations.todgha_1980.n_shafts}} annotated shafts in {{annotations.todgha_1980.n_windows}} windows of one valley. The held-out fold is small, and all four folds have now been scored, so no untouched HEXAGON test data remain.
+Without adaptation, the Jorf model finds nothing ($F_1 = {{hexagon.test_zero_shot_5m.F1:.2f}}$). On CORONA, shafts appear as bright mounds; at 1\,m on HEXAGON, many appear as rings with dark centres.
+After adaptation, the held-out fold ({{hexagon.n_ref_test}} shafts) gives P/R/$F_1@5$\,m of {{hexagon.test_adapted_5m.P:.3f}}/{{hexagon.test_adapted_5m.R:.3f}}/{{hexagon.test_adapted_5m.F1:.3f}} (95\% CI {{hexagon.test_adapted_5m.F1_ci95.0:.2f}}--{{hexagon.test_adapted_5m.F1_ci95.1:.2f}}), with {{hexagon.test_adapted_5m.fp}} false positives.
+The 4-fold rotation gives a mean $F_1$ of {{hexagon.rotation_adapted_5m.mean:.3f}} (t-based 95\% CI {{hexagon.rotation_adapted_5m.mean_ci95_t.0:.2f}}--{{hexagon.rotation_adapted_5m.mean_ci95_t.1:.2f}}). The baseline's mean $F_1$ is {{hexagon.rotation_baseline_5m.mean:.3f}}. The adapted scores depend on the starting Jorf model: started from the earlier Jorf model (trained before duplicate shafts were deleted from the annotations), the same procedure gives a held-out $F_1$ of {{hexagon.init_20261108.test_F1_5m:.3f}} (95\% CI {{hexagon.init_20261108.test_F1_ci95.0:.2f}}--{{hexagon.init_20261108.test_F1_ci95.1:.2f}}) and a rotation mean of {{hexagon.init_20261108.rotation_mean_F1_5m:.3f}}.
+With {{hexagon.pseudo.n_windows_new}} more windows labelled automatically (pseudo labels, kept apart from the hand labels) and used in training, the mean $F_1@5$\,m on hand labels is {{hexagon.pseudo.pseudo_trained_on_manual.mean_F1:.2f}} (block-bootstrap 95\% CI {{hexagon.pseudo.pseudo_trained_on_manual.mean_ci95.0:.2f}}--{{hexagon.pseudo.pseudo_trained_on_manual.mean_ci95.1:.2f}}; t-based {{hexagon.pseudo.pseudo_trained_on_manual.mean_ci95_t.0:.2f}}--{{hexagon.pseudo.pseudo_trained_on_manual.mean_ci95_t.1:.2f}}), against {{hexagon.pseudo.manual_trained_on_manual.mean_F1:.2f}} without them. Scores against pseudo labels measure agreement with the labelling model, not accuracy, and are not reported here. The uncertainty is still wider than $\pm${{hexagon.pseudo.ci_halfwidth_target}}.
+
+\subsection{Change 1970$\rightarrow$1980}\label{sec:change}
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\linewidth]{../docs/img/figures/fig_jorf_1970_1980.png}
+\caption{Jorf, the same square on CORONA 1970 and HEXAGON 1980; bottom: lines drawn on each date. Imagery: USGS EROS.}\label{fig:pair}
+\end{figure}
+
+\paragraph{Jorf, lines.}
+Figures~\ref{fig:pair} and~\ref{fig:overview} show the comparison. Of {{change.jorf.lines.early_km}}\,km of 1970 lines in the compared area, {{change.jorf.lines.share_with_late:.1%}} have a 1980 line within {{params.line_buffer_m}}\,m.
+In a first comparison, three 1970 lines (ids 53, 95 and 117) had stretches without a 1980 line. The annotator then checked the 1980 image and added {{annotations.jorf_1980.n_added_after_check}} shafts and {{annotations.jorf_1980.n_lines_added_after_check}} lines there (marked as such); the numbers above include them. The 1980 annotation was therefore completed after the first comparison had been seen.
+{{change.jorf.lines.without_late_m}}\,m of 1970 lines, in {{change.jorf.pieces_without_late.n}} stretches of at least {{params.min_piece_m:g}}\,m ({{change.jorf.pieces_without_late.total_m}}\,m; {{change.jorf.pieces_without_late.n_ge_20m}} of them {{change.jorf.pieces_without_late.ge_20m_range_m.0}}--{{change.jorf.pieces_without_late.ge_20m_range_m.1}}\,m long) and shorter slivers, still have no 1980 line; they were not checked.
+In the other direction, {{late_only.pieces_gt_50m_km}}\,km of 1980 lines (pieces longer than 50\,m) have no 1970 line within {{params.line_buffer_m}}\,m, and {{late_only.pieces_gt_50m_without_1970_shaft_km}}\,km of those have no 1970 shaft nearby. Whether they are new or were too faint on CORONA is not decided.
+
+\paragraph{Why no shaft counts.}
+Change is reported as line-length persistence only. {{annotations.jorf_1980.n_unchecked:,}} of the Jorf 1980 shafts are model pre-fill not yet checked by the annotator, so a count of surviving shafts would depend on whether that pre-fill is counted.
+
+\paragraph{Lower Todgha.}
+{{change.todgha.lines.early_m:,}}\,m of 1970 lines were compared and {{change.todgha.lines.without_late_m}}\,m ({{change.todgha.lines.share_without_late:.1%}}) have no 1980 line drawn within {{params.line_buffer_m}}\,m, all on one line of zt1. The other 1970 lines are fully covered.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.75\linewidth]{../docs/img/figures/fig_jorf_overview.png}
+\caption{Jorf compared windows: 1970 lines with (green) and without (red) a 1980 line within the buffer; 1980 line pieces longer than 50\,m without a 1970 line (magenta).}\label{fig:overview}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\linewidth]{../docs/img/figures/fig_todgha_zt1.png}
+\caption{Todgha zt1 on HEXAGON 1980 with the 1970 shafts: green with a 1980 shaft within 10\,m, red without.}\label{fig:todgha}
+\end{figure}
+
+\subsection{State in 2026 from Sentinel-2}
+\begin{table}[h]\centering
+\caption{Sentinel-2 indicators (10\,m). ``Visible'' = above the 90th percentile of shifted control lines.}
+\small
+\begin{tabular}{lccccc}\toprule
+ & lines & 95\% CI & controls & vegetated & vegetated \\
+ & visible & & visible & (area) & ($\pm$50\,m) \\ \midrule
+Jorf (1970 lines, {{s2.jorf.km}}\,km) & {{s2.jorf.visible_share:.1%}} & {{s2.jorf.visible_share_ci95.0:.1%}}--{{s2.jorf.visible_share_ci95.1:.1%}} & {{s2.jorf.control_visible_share:.1%}} & {{landcover.jorf.study_area.vegetated:.1%}} & {{landcover.jorf.line_corridor_50m.vegetated:.1%}} \\
+Lower Todgha (1980 lines, {{s2.todgha.km}}\,km) & {{s2.todgha.visible_share:.1%}} & {{s2.todgha.visible_share_ci95.0:.1%}}--{{s2.todgha.visible_share_ci95.1:.1%}} & {{s2.todgha.control_visible_share:.1%}} & {{landcover.todgha.study_area.vegetated:.1%}} & {{landcover.todgha.line_corridor_50m.vegetated:.1%}} \\ \bottomrule
+\end{tabular}\end{table}
+At Jorf the visible share is above the control rate, and its 95\% CI excludes it (Figure~\ref{fig:s2}). ``Not visible'' mixes erased, buried and too faint at 10\,m, and is not a disappearance rate.
+{{landcover.jorf.study_area.bare_sparse:.1%}} of the Jorf compared area is bare or sparse in 2026 (median NDVI {{landcover.jorf.study_area.ndvi_median}}).
+In the lower Todgha, the visible share is not above the controls; {{landcover.todgha.study_area.vegetated:.1%}} of the zones are vegetated. Sentinel-2 at 10\,m cannot resolve individual shafts, which explains the missing Todgha signal.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../docs/img/figures/fig_s2_jorf.png}
+\caption{Jorf z1 on Sentinel-2 (2026-10-09, true colour) with the 1970 line segments by indicator class. Contains modified Copernicus Sentinel data 2026.}\label{fig:s2}
+\end{figure}
+
+\section{Limitations}
+\begin{itemize}
+\item \textbf{No field validation.} No shaft, line or 2026 state was checked on the ground. Every result is an image interpretation.
+\item \textbf{No recent sub-metre imagery} was used; the 2026 assessment rests on 10\,m Sentinel-2, which sees a lower bound of surviving traces.
+\item \textbf{Few HEXAGON windows.} The transfer test rests on {{annotations.todgha_1980.n_windows}} windows ({{annotations.todgha_1980.n_shafts}} shafts, {{annotations.todgha_1980.lines_km}}\,km of lines) in one valley; its CI is wide and all four folds have been scored.
+\item \textbf{Single annotator.} All annotations come from one person; there is no inter-annotator agreement. At Jorf, {{annotations.jorf_1980.n_unchecked:,}} pre-fill points of 1980 are unchecked; results are given with and without them.
+\item \textbf{Open readings.} Some image readings (stretches without a 1980 line, 1980 lines without a 1970 line, the Todgha line without 1980 shafts) have not been checked by the annotator and are not interpreted.
+\item \textbf{Georeferencing.} CORONA strip c has a block cross-validation median error of {{georef.corona_c.block_cv.median}}\,m and RMSE of {{georef.corona_c.block_cv.rmse}}\,m. Change is therefore measured on lines, with a {{params.line_buffer_m}}\,m buffer, not on shafts.
+\item \textbf{Different sensors.} CORONA (about 2\,m) and HEXAGON (about 1\,m) do not show shafts equally.
+\item \textbf{Pilot scale.} One CORONA frame and two HEXAGON frames.
+\end{itemize}
+
+\section{Data and code availability}
+Code, configurations and the experiment log are in the project repository; the README lists the commands that reproduce each number. The code is released under the MIT licence; the author's annotations (shafts, lines, windows) under CC BY 4.0. Place names derived from OpenStreetMap are not included.
+CORONA and HEXAGON imagery: USGS EROS (declassified). Sentinel-2: contains modified Copernicus Sentinel data 2026. Copernicus DEM: produced using Copernicus WorldDEM-30 \copyright\ DLR e.V.\ 2010--2014 and \copyright\ Airbus Defence and Space GmbH 2014--2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+\begin{thebibliography}{9}
+\bibitem{soroush2020} M.~Soroush, A.~Mehrtash, E.~Khazraee, J.~A.~Ur. Deep learning in archaeological remote sensing: automated qanat detection in the Kurdistan Region of Iraq. \emph{Remote Sensing} 12(3):500, 2020. doi:10.3390/rs12030500.
+\bibitem{bulawka2024} N.~Buławka, H.~A.~Orengo, I.~Berganzo-Besga. Deep learning-based detection of qanat underground water distribution systems using HEXAGON spy satellite imagery. \emph{J. Archaeol. Sci.} 171:106053, 2024. doi:10.1016/j.jas.2024.106053.
+\bibitem{li2022} Q.~Li, H.~Guo, L.~Luo, X.~Wang. Automatic mapping of karez in Turpan Basin based on Google Earth images and the YOLOv5 model. \emph{Remote Sensing} 14(14):3318, 2022. doi:10.3390/rs14143318.
+\bibitem{ilniyaz2025} O.~Ilniyaz, Y.~Zhang, L.~Wang, X.~Zhang, A.~Kurban, A.~Eziz, K.~Ablimit, J.~Bourgeois, S.~Barbaix, T.~Van de Voorde, J.~Jiang, X.~Xiang, Y.~Wang. A detection-screening framework for karez (ancient underground irrigation system) using deep learning and geospatial analysis. \emph{npj Heritage Science} 13:429, 2025. doi:10.1038/s40494-025-01967-6.
+\bibitem{lightfoot1996} D.~R.~Lightfoot. Moroccan khettara: traditional irrigation and progressive desiccation. \emph{Geoforum} 27(2):261--273, 1996. doi:10.1016/0016-7185(96)00008-5.
+\bibitem{hayesrich2023} E.~Hayes-Rich, J.~Levy, N.~Hayes-Rich, D.~Lightfoot, Y.~Gauthier. Searching for hidden waters: the effectiveness of remote sensing in assessing the distribution and status of a traditional, earthen irrigation system (khettara) in Morocco. \emph{J. Archaeol. Sci. Rep.} 51:104175, 2023. doi:10.1016/j.jasrep.2023.104175.
+\bibitem{khardi2023} Y.~Khardi, G.~Lacombe, M.~Kuper, A.~Taky, S.~Bouarfa, A.~Hammani. Pomper ou disparaître : le dilemme du renforcement des khettaras par le pompage solaire dans les oasis du Maroc. \emph{Cahiers Agricultures} 32:1, 2023. doi:10.1051/cagri/2022030.
+\bibitem{beraaouz2022} M.~Beraaouz, M.~Abioui, M.~Hssaisoune, J.~Martínez-Frías. Khettaras in the Tafilalet oasis (Morocco): contribution to the promotion of tourism and sustainable development. \emph{Built Heritage} 6:24, 2022. doi:10.1186/s43238-022-00073-x.
+\bibitem{dehaas2000} H.~de Haas, H.~El Ghanjou. \emph{General Introduction to the Todgha Valley: Population, Migration, Agricultural Development.} IMAROM Working Paper Series no.~5, University of Amsterdam, 2000.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,20 @@
+# 2026 land cover (Sentinel-2 NDVI classes) over the compared areas and around the khettara lines (scripts/landcover_s2.py).
+corridor_m: 50
+boa_offset: -1000           # L2A baseline >= 04.00: reflectance = (DN + offset) / 10000
+classes: {sparse_max: 0.15, veg_min: 0.25}   # veg_min = ndvi_veg of the change indicators
+sites:
+  jorf:
+    areas: data/annotations/D3C1216-100126A021_jorf1980.gpkg      # 1970/1980 compared windows (35.4 km2)
+    areas_layer: windows
+    lines: data/processed/lines/DS1110-2221DF004_khettaras_oriented.gpkg
+    lines_layer: khettaras
+    s2_zip: data/raw/sentinel2/S2C_MSIL2A_20261009T105951_N0513_R094_T30RUV_20261009T143810.SAFE.zip
+    s2_date: 2026-10-09
+  todgha:
+    areas: configs/splits/D3C1216-100126A022_zones.geojson         # zones zt1-zt3
+    lines: data/processed/lines/D3C1216-100126A022_khettaras_oriented.gpkg
+    lines_layer: khettaras
+    red_tif: data/raw/sentinel2/S2B_30RTV_20260924_0_L2A/red.tif
+    nir_tif: data/raw/sentinel2/S2B_30RTV_20260924_0_L2A/nir.tif
+    s2_date: 2026-09-24
+out: data/processed/change/landcover_s2_2026.json

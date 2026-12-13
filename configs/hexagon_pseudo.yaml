@@ -1,0 +1,27 @@
+# More HEXAGON windows (lower Todgha) with semi-automatic labels, and the evaluation with and without them.
+# Method and the meaning of each number: scripts/run_hexagon_pseudo.py docstring.
+transfer_config: configs/heatmap_hexagon.yaml     # manual windows, model, training, thresholds, bootstrap
+aoi_file: configs/aoi.yaml
+aoi_name: todgha_soufla
+candidates:
+  size_m: 1000                # square windows
+  gap_m: 400                  # between candidate windows (= the manual windows' fold buffer, > tile 256 m)
+  exclude_buffer_m: 400       # from every manual window
+  min_aoi_frac: 0.95
+  min_valid_frac: 0.95        # of HEXAGON coverage, best of the two segments
+selection:
+  density_threshold: 0.7      # detections >= this, per km2, from the model adapted on all 4 manual folds
+  strata_edges: [0.5, 10.0]   # density classes none (< 0.5), low, high (>= 10 per km2); tertiles were tried first
+                              # but 2 of 3 held only zero-density windows (changed before any label or score)
+  per_stratum: 6              # 18 windows
+  n_folds: 4                  # assigned in turn within each class, so each fold gets every density class
+  seed: 20261213              # fixed before any pseudo-label or score was seen
+pseudo:
+  thresholds: [0.5, 0.6, 0.7, 0.8, 0.9]
+  min_precision: 0.8          # pooled inner out-of-fold precision at eval.select_tol_m (manual windows only)
+  low_conf_min: 0.3           # peaks in [low_conf_min, t_hi) are flagged as low confidence
+  low_conf_radius_m: 6        # flagged disc radius; ignored in training and scoring
+out_gpkg: data/processed/annotations/D3C1216-100126A022_pseudo.gpkg
+out_dir: data/interim/heatmap_hexagon_pseudo
+report:
+  ci_halfwidth_target: 0.15   # the owner's bar for a convincing CI (half-width)

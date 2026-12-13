@@ -1,0 +1,20 @@
+# Shaft- and line-level change 1970 (CORONA strip d, pre-fill checked by the annotator) -> 1980 (HEXAGON, annotated from scratch) in the Todgha.
+early:
+  gpkg: data/annotations/DS1110-2221DF004.gpkg
+  windows: [t70_zt1, t70_zt2]
+  strip_idx: 0
+  gcps: data/raw/corona/gcps/DS1110-2221DF004_d_local.points    # scan px -> HEXAGON map (local, LOO ~8 m)
+  label: "1970 CORONA"
+late:
+  gpkg: data/annotations/D3C1216-100126A022.gpkg
+  zones_geojson: configs/splits/D3C1216-100126A022_zones.geojson
+  zones: [zt1, zt2]
+  label: "1980 HEXAGON"
+tolerances_m: [5, 10, 15, 20]
+shift_from_matches_m: 25   # residual 1970->1980 translation from pairs within 25 m (zt1: ~12 m N-S bias, small spread)
+shift_min_pairs: 20         # only estimated when enough pairs (zt2 has 22)
+shift_apply_above_m: 5      # applied only if larger than this (zt2: 2 m, not applied)
+main_tol_m: 10                # after the residual shift; result stable over 10-15 m
+line_buffer_m: 25             # an early line stretch counts as present if a late line lies within this distance (as Jorf)
+shaft_to_line_m: 40           # early shafts assigned to their nearest early line within this distance (per-line counts)
+out: data/processed/change/todgha_1970_1980.gpkg

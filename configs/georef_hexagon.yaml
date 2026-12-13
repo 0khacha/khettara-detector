@@ -1,0 +1,26 @@
+# Georeference HEXAGON D3C1216-100126A022 segments covering the lower Todgha (scripts/georef_corona.py works for any raw scan).
+dst_crs: EPSG:32630
+resolution: 1.0          # m; KH-9 ~0.6-1.2 m ground, scan ~1 m/px
+resampling: bilinear
+compare_methods: [poly1, poly2, poly3, tps]
+frames:
+  - raw: data/raw/hexagon/D3C1216-100126A022/D3C1216-100126A022_f.tif
+    gcps: data/raw/hexagon/gcps/D3C1216-100126A022_f.points   # automatic vs Sentinel-2 2026-09-24; checked in QGIS
+    method: tps
+    out: data/interim/hexagon_georef/D3C1216-100126A022_f.tif
+  - raw: data/raw/hexagon/D3C1216-100126A022/D3C1216-100126A022_e.tif
+    gcps: data/raw/hexagon/gcps/D3C1216-100126A022_e.points
+    method: tps
+    out: data/interim/hexagon_georef/D3C1216-100126A022_e.tif
+  - raw: data/raw/hexagon/D3C1216-100126A022/D3C1216-100126A022_c.tif
+    gcps: data/raw/hexagon/gcps/D3C1216-100126A022_c.points   # Jorf / Fezna; automatic vs Sentinel-2 T30RUV 2026-10-09
+    method: tps
+    out: data/interim/hexagon_georef/D3C1216-100126A022_c.tif
+  - raw: data/raw/hexagon/D3C1216-100126A022/D3C1216-100126A022_b.tif
+    gcps: data/raw/hexagon/gcps/D3C1216-100126A022_b.points   # Jorf / Fezna (east of c); automatic vs Sentinel-2 T30RUV 2026-10-09
+    method: tps
+    out: data/interim/hexagon_georef/D3C1216-100126A022_b.tif
+  - raw: data/raw/hexagon/D3C1216-100126A021/D3C1216-100126A021_c.tif
+    gcps: data/raw/hexagon/gcps/D3C1216-100126A021_c_merged.points   # Jorf z1; automatic (global 113 + local east end 51) vs Sentinel-2 T30RUV 2026-10-09
+    method: tps
+    out: data/interim/hexagon_georef/D3C1216-100126A021_c.tif

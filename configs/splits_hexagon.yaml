@@ -1,0 +1,44 @@
+# Spatial blocks + annotation windows for HEXAGON D3C1216-100126A022 (georeferenced, EPSG:32630, 1 m).
+# PROPOSAL stage (2026-11-08): blocks and candidate windows only. Zone windows are chosen with the owner;
+# random windows and the test block are drawn afterwards with `seed`, before any model result.
+frame_id: D3C1216-100126A022
+crs: EPSG:32630
+rasters:                      # georeferenced segments (west -> east)
+  - data/interim/hexagon_georef/D3C1216-100126A022_f.tif
+  - data/interim/hexagon_georef/D3C1216-100126A022_e.tif
+aoi_file: configs/aoi.yaml
+aoi_name: todgha_soufla
+blocks:
+  n_bands: 5                  # bands across the valley (cut along x); the valley runs ~ESE
+  buffer_m: 400               # > tile (256 m) + a few shaft spacings; belongs to no fold
+  n_folds: 5                  # one band per fold
+windows:
+  size_m: 1500
+  min_valid_frac: 0.95        # of HEXAGON coverage
+  random_per_fold: 1          # v1 rule; v3: 6 random windows from v1 candidates outside zones/buffers (FP rate on trees)
+seed: 20261109                # announced 2026-11-08, before any HEXAGON result; used for random windows + test block
+test_block_rule: "v4: uniform draw of one fold among folds 0-3 (all contain khettaras), after owner approval; the other 3 folds are the HEXAGON adaptation/dev set"
+zones:                        # v4 (2026-11-08): 3 khettara zones found by a full sweep of x 270-283 km; per-zone n_sections/folds in the geojson
+  geojson: configs/splits/D3C1216-100126A022_zones.geojson
+  n_sections: 2               # default; overridden per zone (zt1: 2, zt2: 2, zt3: 1)
+  buffer_m: 400
+  window_max_m: 1500
+evaluation:                    # fixed 2026-11-08 BEFORE the draws (owner); changing it needs the owner's OK
+  primary:
+    what: "model trained on Jorf (CORONA), adapted on the 3 non-test folds, scored once on the test fold"
+    test_fold: drawn                # uniform among folds 0-3 with `seed` (see draws below)
+    metrics: "shaft P/R/F1 at 3/5/10 m (Hungarian, SKILL.md section 6) on all test-fold windows (zone + random); FP per km2 on random windows"
+    ci: {method: spatial_block_bootstrap, tile_m: 250, n_resamples: 2000, level: 0.95, seed: 20261109}
+  secondary:
+    what: "4-fold rotation: for each fold k, adapt on the other 3, score on k; report per fold and mean with t-based 95% CI"
+    rule: "no tuning on the scored fold: every choice (threshold, epochs, line params) is made on the 3 adaptation folds only"
+  note: "rotation scores the test fold too; every scoring run is logged as [TEST] in docs/experiments.md"
+draws:                          # executed by scripts/draw_hexagon_windows.py with `seed`, in this order
+  order: ["test fold: rng.choice([0,1,2,3])", "6 random windows: rng.choice(pool, 6, replace=False)", "random-window folds: each fold gets 1, the remaining 2 go to rng.choice(4, 2, replace=False)"]
+  random_pool: "v1 candidate windows (coverage >= 0.95) not within 400 m of any khettara zone"
+output_v2:
+  gpkg: data/processed/splits/D3C1216-100126A022_proposal_v2.gpkg
+  png: data/processed/splits/D3C1216-100126A022_proposal_v2.png
+output:
+  proposal_gpkg: data/processed/splits/D3C1216-100126A022_proposal.gpkg
+  proposal_png: data/processed/splits/D3C1216-100126A022_proposal.png

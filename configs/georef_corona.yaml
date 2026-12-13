@@ -1,0 +1,17 @@
+# Georeference raw CORONA scans with GCPs from the QGIS Georeferencer.
+# Raw scans stay untouched in data/raw/; outputs go to data/interim/.
+dst_crs: EPSG:32630
+resolution: 2.0          # output pixel size, m. TODO: set per camera once frames are chosen (KH-4B ~1.8 m)
+resampling: bilinear
+# Methods compared by leave-one-out GCP error; the one in `method` is used for the warp.
+compare_methods: [poly1, poly2, poly3, tps]
+frames:
+  - raw: data/raw/corona/DS1110-2221DF004/DS1110-2221DF004_c.tif
+    gcps: data/raw/corona/gcps/DS1110-2221DF004_c.points   # automatic (scripts/auto_gcps.py) vs Sentinel-2 10 m; checked in QGIS
+    method: tps            # 2026-11-08 v2 (panoramic outlier screen, 341 GCPs): TPS LOO 10.4 m, block-CV median 8 m / RMSE 16 m; poly3 17 m
+    out: data/interim/corona_georef/DS1110-2221DF004_c.tif
+  # - raw: data/raw/corona/DS1105-1071DF040_a.tif
+  #   gcps: data/raw/corona/gcps/DS1105-1071DF040_a.points
+  #   gcp_crs: EPSG:32630      # used only if the .points file has no #CRS header
+  #   method: tps
+  #   out: data/interim/corona_georef/DS1105-1071DF040_a.tif

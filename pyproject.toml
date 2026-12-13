@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "khettara-detector"
+version = "0.1.0"
+description = "Khettara (qanat) mapping from declassified CORONA 1970 and HEXAGON 1980 imagery and change to 2026 at Jorf and in the lower Todgha (Morocco)."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+authors = [{ name = "Mohamed Khacha" }]
+# Pinned to the versions the reported results were computed with (Python 3.11 or 3.12).
+dependencies = [
+    "numpy==2.2.6",
+    "pandas==3.1.1",
+    "pyogrio==0.13.0",
+    "pillow==13.0.0",
+    "rasterio==1.4.3",
+    "geopandas==1.1.1",
+    "shapely==2.1.1",
+    "pyproj==3.7.1",
+    "scikit-image==0.25.2",
+    "scipy==1.15.3",
+    "pyyaml==6.0.2",
+]
+
+[project.optional-dependencies]
+# Deep-learning stack; install separately (CPU or CUDA wheel from pytorch.org). Results were computed on CPU.
+dl = [
+    "torch==2.7.1",
+]
+dev = ["pytest==8.4.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore:Use `@` matmul:PendingDeprecationWarning"]

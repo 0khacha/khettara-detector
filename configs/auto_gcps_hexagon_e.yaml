@@ -1,0 +1,23 @@
+# Automatic GCPs for HEXAGON D3C1216-100126A022 segment e (KH-9, 1980-07-02, ~1 m/px, scan rotated 180 deg:
+# segment a = east end). Segments e + f cover todgha_soufla. Output is checked in QGIS before use.
+corona: data/raw/hexagon/D3C1216-100126A022/D3C1216-100126A022_e.tif   # key name kept from CORONA; any raw scan
+reference: data/raw/sentinel2/S2B_30RTV_20260924_0_L2A/visual.tif   # S2 L2A TCI 2026-09-24, 0% cloud (scripts/fetch_s2_stac.py)
+seed: 20261108
+coarse:
+  corona_factor: 40        # ~1 m scan px -> ~40 m
+  reference_factor: 4      # 10 m -> 40 m
+  max_ratio: 0.85
+  ransac_px: 4
+fine:
+  corona_factor: 10        # scan read at ~10 m for patch resampling
+  patch_px: 128            # reference px (1.28 km)
+  step_px: 1000            # scan px (~1 km)
+  n_rows: 9
+  edge_px: 1200            # scan px, away from film edges and the annotation band
+  max_shift_px: 12
+  ncc_min: 0.3
+outliers:
+  pano_n_sigma: 3.5
+  pano_min_m: 30
+  loo_max_m: 40
+out_points: data/raw/hexagon/gcps/D3C1216-100126A022_e.points

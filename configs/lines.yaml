@@ -1,0 +1,28 @@
+# Shaft -> khettara line linking (src/khettara/lines/build.py). Lengths in scan pixels.
+splits_config: configs/splits.yaml
+pixel_size_m: 1.8          # nominal; until georeferenced
+shafts:
+  oof_predictions: data/interim/heatmap/cv_predictions.csv   # U-Net out-of-fold dev predictions (folds v2)
+  threshold: 0.4           # same as configs/heatmap.yaml infer.threshold
+params:                    # chosen 2026-11-08 on dev units (docs/experiments.md); not the grid max, which
+  min_spacing: 4.0         # bridges 150 px and keeps 2-shaft chains (length metrics don't penalise merging lines)
+  max_spacing: 30.0        # ~3 shaft spacings (~54 m)
+  max_turn_deg: 45.0
+  gap_max: 150.0           # ~300 m of missed/erased shafts (round 2, 2026-11-08)
+  gap_turn_deg: 30.0
+  min_shafts: 3
+  end_k: 8                 # end direction over the last 8 links (one link is too noisy)
+  gap_lateral_max: 30.0    # bridge only onto the line's extension (prevents joining parallel khettaras)
+grid:                      # 2026-11-08 round 2: joining only (round-1 params fixed above)
+  gap_max: [100.0, 150.0, 200.0, 300.0]
+  gap_turn_deg: [20.0, 30.0]
+  end_k: [1, 4, 8]
+  gap_lateral_max: [.inf, 15.0, 30.0]
+eval:
+  tolerances_m: [5.0, 10.0]
+  objective_tol_m: 10.0    # hand-drawn reference lines have vertices every ~40 px, not on every shaft
+  min_ref_len_px: 30       # ignore reference pieces shorter than ~3 shaft spacings after clipping to a unit
+  topology:                # fragments / merges (khettara.eval.metrics.line_topology), at objective_tol_m
+    min_overlap_px: 30
+    merge_lateral_px: 15   # > 2 x tolerance; parallel khettaras are further apart
+out_dir: data/interim/lines

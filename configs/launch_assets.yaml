@@ -1,0 +1,34 @@
+# README hero image, Sentinel-2 change figure, detection GIF and the quick-demo sample tile
+# (scripts/make_launch_assets.py). All come from the held-out CORONA test band on strip c (test-fold units of
+# configs/splits.yaml), which the shipped model never saw in training.
+splits_config: configs/splits.yaml
+heatmap_config: configs/heatmap.yaml
+lines_config: configs/lines_round1.yaml
+georef_config: configs/georef_corona.yaml
+model: models/unet_corona_jorf_1970.pt      # copy of data/interim/heatmap/model_final.pt (sha256 f532ef8126e2), weights + config only
+sentinel2: data/interim/sentinel2/T30RUV_20261009_TCI_clip.tif
+strip_idx: 1                                # strip c
+style:
+  background: [13, 17, 23]                  # GitHub dark mode canvas (#0d1117)
+  shaft: [255, 140, 0]                      # hollow circles
+  line: [121, 192, 255]                     # linked lines (GIF and change figure)
+  stretch_pct: [2, 98]
+hero:                                       # raw scan, CORONA only: scan | scan + detected shafts
+  size_px: [2000, 900]
+  margin_px: 16
+  crop_width_m: 700                         # on the ground; height follows the panel aspect
+  search_step_px: 16                        # crop placed where detected shafts are densest
+  circle_radius_px: 8                       # in output pixels; stroke 2 px, no fill
+  scalebar_m: 200
+change_2026:                                # CORONA 1970 (georeferenced) | Sentinel-2 2026, detected 1970 lines on both
+  panel_m: [1300, 1000]
+  panel_px: 900
+  step_m: 100
+  scalebar_m: 500
+gif:                                        # same crop and style as the hero
+  out_width_px: 760
+  sweep_frames: 10
+sample:
+  size_px: 1024                             # scan pixels (~2.1 km); PNG, 8-bit
+  out: sample/corona_jorf_1970_sample.png
+out_dir: docs/assets
